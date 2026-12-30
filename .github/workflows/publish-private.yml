@@ -1,0 +1,42 @@
+name: Publish Private Registry
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: private-registry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish-private:
+    name: Build and push private image
+    if: github.repository == 'withoctober/kognal'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in and publish to private registry
+        env:
+          REGISTRY: ${{ secrets.DEPLOY_DOCKER_REGISTRY }}
+          NAMESPACE: ${{ secrets.DEPLOY_DOCKER_NAMESPACE }}
+          REGISTRY_USERNAME: ${{ secrets.DEPLOY_DOCKER_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.DEPLOY_DOCKER_PASSWORD }}
+        run: |
+          if [ -z "$REGISTRY" ] || [ -z "$NAMESPACE" ] || [ -z "$REGISTRY_USERNAME" ] || [ -z "$REGISTRY_PASSWORD" ]; then
+            echo "::notice::Skipping private registry publish because production secrets are not configured."
+            exit 0
+          fi
+          printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USERNAME" --password-stdin
+          IMAGE="${REGISTRY}/${NAMESPACE}/kognal"
+          docker buildx build \
+            --platform linux/amd64 \
+            --tag "${IMAGE}:main" \
+            --tag "${IMAGE}:${GITHUB_SHA}" \
+            --push .

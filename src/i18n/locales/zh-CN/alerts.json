@@ -1,0 +1,10 @@
+{
+  "offline": "{{period}} · 有效 PV 为 0，同期平均 {{baseline}}。请检查脚本和采集状态。",
+  "traffic": "{{period}} · 有效 PV {{pv}}，较同期平均 {{baseline}} {{direction}} {{change}}%",
+  "source": "{{period}} · {{source}} 来源的 PV 降为 0，同期平均 {{baseline}}",
+  "conversion": "{{period}} · 任意目标转化率从同期 {{expected}}% 降至 {{actual}}%（{{converted}}/{{visits}} 次访问）",
+  "missing": "{{period}} · 404 页面 {{total}} 次，同期平均 {{baseline}} 次",
+  "errors": "{{period}} · 前端错误 {{total}} 次，同期平均 {{baseline}} 次",
+  "bots": "近 15 分钟共 {{pv}} 个脚本 PV，机器人达到 {{value}} 个 PV",
+  "suspicious": "近 15 分钟共 {{pv}} 个脚本 PV，可疑占比达到 {{value}}%"
+}

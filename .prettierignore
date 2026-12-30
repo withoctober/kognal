@@ -1,0 +1,6 @@
+.output
+.tanstack
+.replays
+public/sdk
+src/routeTree.gen.ts
+package-lock.json

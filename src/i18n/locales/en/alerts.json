@@ -1,0 +1,10 @@
+{
+  "offline": "{{period}} · No valid pageviews, usually {{baseline}}. Check the script and tracking status.",
+  "traffic": "{{period}} · {{pv}} pageviews. {{direction}} {{change}}% from the typical {{baseline}}.",
+  "source": "{{period}} · Pageviews from {{source}} dropped to zero, usually {{baseline}}.",
+  "conversion": "{{period}} · Goal conversion fell from {{expected}}% to {{actual}}% ({{converted}} of {{visits}} visits).",
+  "missing": "{{period}} · {{total}} pageviews returned 404, usually {{baseline}}.",
+  "errors": "{{period}} · {{total}} JavaScript errors, usually {{baseline}}.",
+  "bots": "{{value}} bot pageviews out of {{pv}} script pageviews in the last 15 minutes.",
+  "suspicious": "{{value}}% of {{pv}} script pageviews in the last 15 minutes were suspicious."
+}

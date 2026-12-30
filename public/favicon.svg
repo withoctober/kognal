@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="kognal-bg" x1="0" y1="32" x2="32" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3a25d2"/>
+      <stop offset="52%" stop-color="#5239f6"/>
+      <stop offset="100%" stop-color="#8b76ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8.5" fill="url(#kognal-bg)"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="8" stroke="white" stroke-opacity="0.16"/>
+  <rect x="7.5" y="7.5" width="3.5" height="17" rx="1.75" fill="white"/>
+  <path d="M14 16.4L21.6 22.8" stroke="#cfc8ff" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M14 16.4L18.3 12.8" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M22.2 6.2C22.38 8.52 23.18 9.32 25.5 9.5C23.18 9.68 22.38 10.48 22.2 12.8C22.02 10.48 21.22 9.68 18.9 9.5C21.22 9.32 22.02 8.52 22.2 6.2Z" fill="white"/>
+</svg>

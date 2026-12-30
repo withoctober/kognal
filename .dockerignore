@@ -1,0 +1,11 @@
+.git
+.env*
+.output
+.nitro
+.tanstack
+node_modules
+*.log
+*.md
+
+.replays
+public/sdk

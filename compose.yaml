@@ -1,0 +1,93 @@
+x-app: &app
+  build: .
+  image: ${KOGNAL_IMAGE:-ghcr.io/withoctober/kognal:main}
+  environment:
+    PGHOST: db
+    PGUSER: analytics
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    PGDATABASE: analytics
+    PUBLIC_URL: ${PUBLIC_URL:-}
+    SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+    INTEGRATION_KEY: ${INTEGRATION_KEY:-}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+    TRUST_PROXY: ${TRUST_PROXY:-0}
+    CLICKHOUSE_URL: http://clickhouse:8123
+    CLICKHOUSE_QUERY_PASSWORD: ${CLICKHOUSE_QUERY_PASSWORD:-}
+    CLICKHOUSE_USER: kognal
+    CLICKHOUSE_DB: ${CLICKHOUSE_DB:-kognal}
+    CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8-alpine
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${CLICKHOUSE_MEM_LIMIT:-2g}
+    environment:
+      CLICKHOUSE_DB: kognal
+      CLICKHOUSE_USER: kognal
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+    volumes:
+      - ckdata:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping | grep -q '^Ok'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${POSTGRES_MEM_LIMIT:-512m}
+    environment:
+      POSTGRES_USER: analytics
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: analytics
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "analytics", "-d", "analytics"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  migrate:
+    <<: *app
+    command: ["node", "scripts/migrate.mjs"]
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+  app:
+    <<: *app
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${APP_MEM_LIMIT:-1g}
+    volumes:
+      - replaydata:/var/lib/kognal/replays
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/readyz').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+volumes:
+  pgdata:
+  ckdata:
+  replaydata:
